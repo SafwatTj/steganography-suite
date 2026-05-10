@@ -1,0 +1,143 @@
+Шпаргалка: стеганография в одном EXE
+1. PNG (LSB в RGB)
+Принцип: прячем байты файла в последние биты цветовых каналов пикселей.
+
+Команда (Python):
+
+python
+from png_stego import hide_file, reveal_file
+hide_file("cover.png", "secret.zip", "output.png")
+reveal_file("output.png", "extracted.zip")
+В GUI:
+
+Вкладка "Datei in PNG verstecken"
+
+Выбрать PNG, выбрать файл, сохранить результат
+
+Для извлечения – "Datei aus PNG extrahieren"
+
+Вместимость: ~1/8 от размера картинки
+Формат выходного файла: PNG
+Незаметность: высокая (для фото)
+
+2. WAV (LSB в сэмплах)
+Принцип: прячем биты в последние биты 16-битных сэмплов.
+
+Команда (Python):
+
+python
+from wav_stego import hide_file, reveal_file
+hide_file("input.wav", "secret.txt", "output.wav")
+reveal_file("output.wav", "extracted.txt")
+В GUI:
+
+"Datei in WAV verstecken" → выбрать WAV, выбрать файл, сохранить
+
+"Datei aus WAV extrahieren" → выбрать WAV с секретом
+
+Вместимость: ~1/8 от длительности (в байтах)
+Незаметность: высокая (человек не слышит)
+
+3. JPEG (steghide)
+Принцип: модификация DCT-коэффициентов (требуется WSL с Ubuntu).
+
+Команда (в CMD):
+
+cmd
+wsl -d Ubuntu steghide embed -cf cover.jpg -ef secret.txt -sf output.jpg -p 123
+wsl -d Ubuntu steghide extract -sf output.jpg -p 123
+В GUI:
+
+"Datei in JPEG verstecken" → выбрать JPEG, выбрать файл
+
+Пароль опционален
+
+"Datei aus JPEG extrahieren" → указать пароль
+
+Вместимость: высокая
+Незаметность: высокая
+Требование: установленный steghide в WSL
+
+4. EXIF (метаданные)
+Принцип: запись текста в поле UserComment (тег 0x9286).
+
+Команда (Python):
+
+python
+from exif_stego import hide_text, reveal_text
+hide_text("image.jpg", "секрет", "output.jpg")
+reveal_text("output.jpg")
+В GUI:
+
+"Text in EXIF verstecken" → выбрать изображение, ввести текст, сохранить
+
+"Text aus EXIF extrahieren" → выбрать изображение, прочитать текст
+
+Вместимость: небольшая (текст)
+Незаметность: низкая (легко увидеть в свойствах файла)
+
+5. PDF (вложение)
+Принцип: добавление любого файла как вложения (EmbeddedFile).
+
+Команда (Python):
+
+python
+from pdf_stego import hide_file, reveal_file
+hide_file("cover.pdf", "secret.zip", "output.pdf")
+reveal_file("output.pdf", "extracted.zip")
+В GUI:
+
+"Datei in PDF verstecken" → выбрать PDF, выбрать файл, сохранить
+
+"Datei aus PDF extrahieren" → выбрать PDF с секретом
+
+Вместимость: высокая
+Незаметность: низкая (вложение видно читалкой PDF)
+
+6. MP4 (LSB в кадрах)
+Принцип: прячем биты в последний бит синего канала выбранных кадров (упрощённо).
+
+Команда (Python):
+
+python
+from video_stego import hide_file, reveal_file
+hide_file("input.mp4", "secret.txt", "output.mp4")
+reveal_file("output.mp4", "extracted.txt")
+В GUI:
+
+"Datei in MP4 verstecken" → выбрать MP4, выбрать файл, сохранить
+
+"Datei aus MP4 extrahieren" → выбрать MP4 с секретом
+
+Вместимость: небольшая (зависит от количества кадров)
+Незаметность: высокая (визуально)
+
+7. Steganalysis (обнаружение LSB)
+Принцип: хи-квадрат тест для PNG, анализ распределения LSB для WAV.
+
+В GUI:
+
+Выбрать файл (PNG или WAV) → "Analysieren"
+
+Для PNG: p‑value < 0.05 → подозрительно
+
+Для WAV: отклонение от 50/50 >5% → подозрительно
+
+Общие команды сборки EXE
+bash
+# Один файл со всеми GUI
+pyinstaller --onefile --windowed stego_all_in_one.py
+Структура проекта (финальная)
+text
+stego_suite_de/
+├── stego_all_in_one.py        # Все методы + лаунчер
+├── main.py                    # Лаунчер
+├── png_stego/
+├── wav_stego/
+├── jpeg_stego/
+├── exif_stego/
+├── pdf_stego/
+├── video_stego/
+└── steganalysis/
+Твоё имя в программе
+entwickelt von Safwat Burkhonov

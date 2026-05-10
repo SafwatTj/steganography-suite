@@ -1,0 +1,25 @@
+# Виртуальное окружение
+.venv/
+.venv1/
+venv/
+env/
+
+# PyInstaller временные файлы
+build/
+dist/
+*.spec
+
+# Python кэш
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.idea/
+.vscode/
+
+# Скриншоты (если не нужны в репозитории)
+screenshots/*.png
+
+# Логи
+*.log
